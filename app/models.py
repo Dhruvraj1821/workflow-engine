@@ -20,7 +20,7 @@ class Workflow(Base):
     name: Mapped[str] = mapped_column(String(120))
     owner_id: Mapped[str] = mapped_column(String(80))
     definition: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(default=datetime.timezone.utc)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
     runs: Mapped[list['WorkflowRun']] = relationship(back_populates="workflow")
 
