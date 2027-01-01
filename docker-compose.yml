@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: workflow_engine_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workflow
+      POSTGRES_PASSWORD: workflow_dev_password
+      POSTGRES_DB: workflow_engine
+    ports:
+      - "5432:5432"
+    volumes:
+      - workflow_pg_data:/var/lib/postgresql/data
+
+volumes:
+  workflow_pg_data:
