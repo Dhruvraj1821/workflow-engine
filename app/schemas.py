@@ -1,38 +1,46 @@
 import uuid
 from datetime import datetime
-from typing import Literal, Union
+from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, Field
 
 from app.models import RunStatus
 
+
 class WebhookStep(BaseModel):
-    type: Literal["webhook"]
+    type: Literal['webhook']
     name: str
     url: str
     depends_on: list[str] = []
 
-class EmailStep(BaseModel): 
-    type: Literal["email"]
+
+class EmailStep(BaseModel):
+    type: Literal['email']
     name: str
     to: str
     template: str
     depends_on: list[str] = []
 
+
 class DelayStep(BaseModel):
-    type: Literal["delay"]
+    type: Literal['delay']
     name: str
     seconds: int
     depends_on: list[str] = []
 
-StepDefinition = Union[WebhookStep, EmailStep, DelayStep]
+
+StepDefinition = Annotated[
+    Union[WebhookStep, EmailStep, DelayStep], Field(discriminator='type')
+]
+
 
 class WorkflowCreate(BaseModel):
     name: str
     owner_id: str
-    steps= list[StepDefinition] = Field(discriminator="type")
+    steps: list[StepDefinition]
 
-class WorkflowRead(BaseModel): 
+
+class WorkflowRead(BaseModel):
     id: uuid.UUID
     name: str
     owner_id: str
@@ -40,6 +48,7 @@ class WorkflowRead(BaseModel):
     created_at: datetime
 
     model_config = {'from_attributes': True}
+
 
 class WorkflowRunRead(BaseModel):
     id: uuid.UUID
@@ -49,4 +58,3 @@ class WorkflowRunRead(BaseModel):
     finished_at: datetime | None
 
     model_config = {'from_attributes': True}
-    
