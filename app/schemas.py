@@ -2,9 +2,11 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models import RunStatus
+
+from app.graph import CycleError, UnknownDependencyError, topological_order
 
 
 class WebhookStep(BaseModel):
@@ -37,7 +39,20 @@ StepDefinition = Annotated[
 class WorkflowCreate(BaseModel):
     name: str
     owner_id: str
-    steps: list[StepDefinition]
+    steps: list[StepDefinition] 
+
+    @model_validator(mode="after")
+    def validate_dag(self) -> "WorkflowCreate":
+        graph = {step.name: step.depends_on for step in self.steps}
+        try: 
+            topological_order(graph)
+        except UnknownDependencyError as exc:
+            raise ValueError(str(exc)) from exc
+        except CycleError as exc:
+            raise ValueError(str(exc)) from exc
+        return self
+
+
 
 
 class WorkflowRead(BaseModel):

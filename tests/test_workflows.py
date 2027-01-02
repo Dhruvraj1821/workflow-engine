@@ -18,3 +18,4 @@ def test_create_and_get_workflow(client):
 def test_get_nonexistent_workflow_returns_404(client):
     response = client.get('/workflows/00000000-0000-0000-0000-000000000000')
     assert response.status_code == 404
+
